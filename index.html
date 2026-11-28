@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order Form</title>
+<style>
+:root{--bg:#f6f3fa;--card:#fff;--ink:#22182e;--muted:#6d6579;--line:#ddd5e8;--brand:#6a1b9a;--err:#b3261e;--ok:#1b7a3d;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151019;--card:#201829;--ink:#f1ebf8;--muted:#a99fb8;--line:#3a2e48;--brand:#b57be0;--err:#ff8a80;--ok:#6fd69a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151019;--card:#201829;--ink:#f1ebf8;--muted:#a99fb8;--line:#3a2e48;--brand:#b57be0;--err:#ff8a80;--ok:#6fd69a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.4rem;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 12px}
+label.l{display:block;font-size:.88rem;font-weight:600;margin:12px 0 5px}
+label.l:first-of-type{margin-top:0}
+input[type=text],input[type=tel],select,textarea{width:100%;padding:12px;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row label.l{margin-top:12px}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.pay-opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin:0 0 10px;cursor:pointer;font-weight:500}
+.pay-opt input{margin-top:3px;accent-color:var(--brand)}
+.pay-opt:has(input:checked){border-color:var(--brand);background:var(--bg)}
+.pay-opt small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+#payBox{display:none;border:1px dashed var(--brand);border-radius:8px;padding:12px;margin:0 0 10px}
+#payBox.show{display:block}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.apps a{display:block;text-align:center;padding:11px 6px;border-radius:8px;border:1px solid var(--brand);color:var(--brand);text-decoration:none;font-weight:600;font-size:.95rem}
+.apps a.off{opacity:.45;pointer-events:none}
+.main,a.main{display:block;width:100%;padding:14px;font-size:1.05rem;font-weight:700;color:#fff;background:var(--brand);border:0;border-radius:10px;cursor:pointer;text-align:center;text-decoration:none}
+.main:disabled{opacity:.5;cursor:not-allowed}
+.ghost{padding:11px 18px;border-radius:8px;font-size:1rem;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+.msg{margin:12px 0 0;font-size:.92rem;min-height:1.2em}.msg.err{color:var(--err)}
+.view{display:none}.view.on{display:block}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;font-size:.82rem;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--bg)}
+textarea{min-height:170px;resize:vertical}
+.foot{text-align:center;margin-top:18px;font-size:.8rem}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== CUSTOMER FORM ===== -->
+<div id="vForm" class="view on">
+  <h1>Order details</h1>
+  <p class="sub">Apna address aur payment option bharein, phir Place order dabayein.</p>
+  <form id="f" novalidate onsubmit="return false">
+    <div class="card"><h2>Contact</h2>
+      <label class="l" for="orderNumber">Order number</label><input id="orderNumber" type="text" autocomplete="off">
+      <label class="l" for="name">Full name</label><input id="name" type="text" autocomplete="name">
+      <label class="l" for="contact">Mobile number</label><input id="contact" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit number" autocomplete="tel-national">
+    </div>
+    <div class="card"><h2>Delivery address</h2>
+      <label class="l" for="pincode">Pincode</label><input id="pincode" type="tel" inputmode="numeric" maxlength="6" placeholder="6 digit pincode" autocomplete="postal-code">
+      <div class="row">
+        <div><label class="l" for="city">City</label><input id="city" type="text" autocomplete="address-level2"></div>
+        <div><label class="l" for="state">State</label><select id="state"><option value="">Select state</option></select></div>
+      </div>
+      <label class="l" for="house">House no. / Building name</label><input id="house" type="text" autocomplete="address-line1">
+      <label class="l" for="road">Road name / Area / Colony</label><input id="road" type="text" autocomplete="address-line2">
+    </div>
+    <div class="card"><h2>Payment</h2>
+      <label class="pay-opt"><input type="radio" name="pay" value="ONLINE"><span>Online payment<small>PhonePe, Google Pay, Paytm ya koi bhi UPI app</small></span></label>
+      <div id="payBox">
+        <label class="l" for="amount">Kitne rupay pay karne hain (Rs)</label>
+        <input id="amount" type="tel" inputmode="decimal" placeholder="Amount daalein">
+        <div class="hint">Amount daalne ke baad apna payment app chunein.</div>
+        <div class="apps">
+          <a id="aPhonePe" class="off" href="#" target="_blank" rel="noopener">PhonePe</a>
+          <a id="aGpay" class="off" href="#" target="_blank" rel="noopener">Google Pay</a>
+          <a id="aPaytm" class="off" href="#" target="_blank" rel="noopener">Paytm</a>
+          <a id="aAny" class="off" href="#" target="_blank" rel="noopener">Other UPI app</a>
+        </div>
+        <label class="l" for="utr">UPI transaction ID (optional)</label>
+        <input id="utr" type="text" autocomplete="off" placeholder="Payment ke baad app me dikhta hai">
+        <div class="hint">Payment hone ke baad niche Place order dabayein.</div>
+      </div>
+      <label class="pay-opt"><input type="radio" name="pay" value="COD"><span>Cash on delivery<small>Saman milne par paise dein</small></span></label>
+    </div>
+    <button class="main" id="submitBtn" type="submit">Place order</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+  <p class="foot"><a href="#orders">Seller: orders download</a></p>
+</div>
+
+<!-- ===== SEND STEP ===== -->
+<div id="vSend" class="view">
+  <div class="card" style="text-align:center">
+    <h2>Last step: order bhejein</h2>
+    <p>Neeche button dabayein. WhatsApp khulega aur aapke order ki detail pehle se likhi hogi. Wahan <b>Send</b> dabana zaruri hai, tabhi order seller tak pahunchega.</p>
+    <a class="main" id="waBtn" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+    <p style="margin-top:16px"><button class="ghost" id="backBtn" type="button">Detail badlein</button>
+    <button class="ghost" id="newBtn" type="button">Naya order</button></p>
+  </div>
+</div>
+
+<!-- ===== SELLER VIEW ===== -->
+<div id="vOrders" class="view">
+  <h1>Orders (Seller)</h1>
+  <p class="sub">WhatsApp ke order messages copy karke yahan paste karein. Orders is browser mein save rehte hain. Phir saal / mahina / date chun kar file download karein.</p>
+  <div class="card">
+    <label class="l" for="paste">Order messages yahan paste karein</label>
+    <textarea id="paste" placeholder="Saare orders ek saath paste kar sakte hain"></textarea>
+    <p style="margin:12px 0 0"><button class="main" id="parseBtn" type="button">Orders jodein (save karein)</button></p>
+    <p class="msg" id="pmsg"></p>
+  </div>
+  <div class="card">
+    <h2>Orders dekhein / download karein</h2>
+    <div class="row">
+      <div><label class="l" for="fYear">Saal (Year)</label><select id="fYear"><option value="">Sab</option></select></div>
+      <div><label class="l" for="fMonth">Mahina (Month)</label><select id="fMonth"><option value="">Sab</option>
+        <option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option>
+        <option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option>
+        <option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="l" for="fFrom">Date se</label><input id="fFrom" type="date"></div>
+      <div><label class="l" for="fTo">Date tak</label><input id="fTo" type="date"></div>
+    </div>
+    <p class="msg" id="cnt"></p>
+    <div class="tbl" id="tbl"></div>
+    <p style="margin:12px 0 0"><button class="main" id="dlBtn" type="button" disabled>Download file (CSV)</button></p>
+    <p class="hint">Google Sheets mein kholne ke liye: Google Drive mein upload karein, phir right-click karke Open with, Google Sheets chunein. Ya Sheets mein File, Import, Upload.</p>
+    <p style="margin:14px 0 0"><button class="ghost" id="clearBtn" type="button">Saare saved orders hatayein</button></p>
+  </div>
+  <p class="foot"><a href="#">Order form par wapas</a></p>
+</div>
+
+</div>
+<script>
+// ===== YAHAN APNA WHATSAPP NUMBER LIKHEIN (91 ke saath, bina + ya space ke) =====
+var OWNER_WA = "91XXXXXXXXXX";
+// ===== UPI details =====
+var UPI = "9625918396@axl", PN = encodeURIComponent("PUNIT THAKUR");
+
+var STATES=["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
+var $=function(i){return document.getElementById(i)};
+var st=$("state");
+STATES.forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;st.appendChild(o)});
+
+/* ---------- views ---------- */
+function show(id){["vForm","vSend","vOrders"].forEach(function(v){$(v).classList.toggle("on",v===id)});window.scrollTo(0,0)}
+function route(){show(location.hash==="#orders"?"vOrders":"vForm")}
+window.addEventListener("hashchange",route);route();
+
+/* ---------- form helpers ---------- */
+["contact","pincode"].forEach(function(id){$(id).addEventListener("input",function(){this.value=this.value.replace(/[^0-9]/g,"")})});
+$("amount").addEventListener("input",function(){this.value=this.value.replace(/[^0-9.]/g,"");links()});
+$("orderNumber").addEventListener("input",links);
+document.querySelectorAll("input[name=pay]").forEach(function(r){r.addEventListener("change",function(){
+  $("payBox").classList.toggle("show",document.querySelector("input[name=pay]:checked").value==="ONLINE")})});
+
+function links(){
+  var amt=$("amount").value.trim(),ok=Number(amt)>0;
+  var q="pa="+UPI+"&pn="+PN+"&am="+amt+"&cu=INR&tn="+encodeURIComponent("Order "+$("orderNumber").value.trim());
+  var m={aPhonePe:"phonepe://pay?",aGpay:"tez://upi/pay?",aPaytm:"paytmmp://pay?",aAny:"upi://pay?"};
+  for(var id in m){var a=$(id);a.href=ok?m[id]+q:"#";a.classList.toggle("off",!ok)}
+}
+function err(t){$("msg").textContent=t;$("msg").className="msg err"}
+function two(n){return n<10?"0"+n:""+n}
+
+function collect(){
+  var p=document.querySelector("input[name=pay]:checked");
+  return {orderNumber:$("orderNumber").value.trim(),name:$("name").value.trim(),contact:$("contact").value.trim(),
+    pincode:$("pincode").value.trim(),city:$("city").value.trim(),state:st.value,house:$("house").value.trim(),
+    road:$("road").value.trim(),payment:p?p.value:"",amount:$("amount").value.trim(),utr:$("utr").value.trim()};
+}
+
+$("submitBtn").addEventListener("click",function(){
+  var d=collect();
+  if(!d.orderNumber)return err("Order number daalein.");
+  if(!d.name)return err("Apna naam daalein.");
+  if(!/^[6-9][0-9]{9}$/.test(d.contact))return err("10 digit ka sahi mobile number daalein.");
+  if(!/^[0-9]{6}$/.test(d.pincode))return err("6 digit ka sahi pincode daalein.");
+  if(!d.city)return err("City daalein.");
+  if(!d.state)return err("State chunein.");
+  if(!d.house)return err("House no. / Building name daalein.");
+  if(!d.road)return err("Road name / Area / Colony daalein.");
+  if(!d.payment)return err("Payment ka tarika chunein.");
+  if(d.payment==="ONLINE"&&!(Number(d.amount)>0))return err("Jitne rupay pay kiye hain wo amount daalein.");
+  $("msg").textContent="";
+  var n=new Date();
+  var when=two(n.getDate())+"-"+two(n.getMonth()+1)+"-"+n.getFullYear()+" "+two(n.getHours())+":"+two(n.getMinutes());
+  var online=d.payment==="ONLINE";
+  var text=["*NEW ORDER*",
+    "Date: "+when,"Order Number: "+d.orderNumber,"Name: "+d.name,"Contact: "+d.contact,
+    "Pincode: "+d.pincode,"City: "+d.city,"State: "+d.state,
+    "House No / Building: "+d.house,"Road / Area / Colony: "+d.road,
+    "Payment: "+(online?"Online Payment":"Cash on Delivery"),
+    "Amount Paid: "+(online?d.amount:""),"UPI Transaction ID: "+(online?d.utr:"")].join("\n");
+  $("waBtn").href="https://wa.me/"+OWNER_WA+"?text="+encodeURIComponent(text);
+  show("vSend");
+});
+$("backBtn").addEventListener("click",function(){show("vForm")});
+$("newBtn").addEventListener("click",function(){$("f").reset();$("payBox").classList.remove("show");links();show("vForm")});
+
+/* ---------- seller: paste -> save -> filter -> CSV ---------- */
+var COLS=[["Date & Time","_iso"],["Order Number","Order Number"],["Name","Name"],["Contact Number","Contact"],
+  ["Pincode","Pincode"],["City","City"],["State","State"],["House No / Building Name","House No / Building"],
+  ["Road Name / Area / Colony","Road / Area / Colony"],["Payment Method","Payment"],
+  ["Amount Paid (Rs)","Amount Paid"],["UPI Transaction ID","UPI Transaction ID"]];
+var KEY="orders_saved_v1",view=[];
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function toISO(s){var m=/(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{2})/.exec(s||"");
+  return m?m[3]+"-"+two(+m[2])+"-"+two(+m[1])+" "+two(+m[4])+":"+m[5]:""}
+
+function parse(txt){
+  var parts=txt.replace(/\r/g,"").split(/\*?NEW ORDER\*?/i).slice(1),out=[];
+  parts.forEach(function(p){
+    var o={};
+    p.split("\n").forEach(function(line){
+      var i=line.indexOf(":");if(i<1)return;
+      var k=line.slice(0,i).replace(/\*/g,"").trim(),v=line.slice(i+1).replace(/\*/g,"").trim();
+      o[k]=v;
+    });
+    if(o["Order Number"]||o["Name"]){o._iso=toISO(o["Date"]);out.push(o)}
+  });
+  return out;
+}
+
+function filtered(){
+  var y=$("fYear").value,m=$("fMonth").value,f=$("fFrom").value,t=$("fTo").value;
+  return load().filter(function(o){
+    var d=o._iso||"";
+    if(y&&d.slice(0,4)!==y)return false;
+    if(m&&d.slice(5,7)!==m)return false;
+    if(f&&d.slice(0,10)<f)return false;
+    if(t&&d.slice(0,10)>t)return false;
+    return true;
+  }).sort(function(a,b){return (a._iso||"")<(b._iso||"")?-1:1});
+}
+
+function fillYears(){
+  var cur=$("fYear").value,ys={};
+  load().forEach(function(o){if(o._iso)ys[o._iso.slice(0,4)]=1});
+  var sel=$("fYear");sel.innerHTML='<option value="">Sab</option>';
+  Object.keys(ys).sort().forEach(function(y){var op=document.createElement("option");op.value=y;op.textContent=y;sel.appendChild(op)});
+  sel.value=cur;
+}
+
+function render(){
+  view=filtered();
+  var t=$("tbl");t.textContent="";
+  $("cnt").textContent=view.length+" order mile (kul saved: "+load().length+")";
+  $("dlBtn").disabled=!view.length;
+  if(!view.length)return;
+  var tb=document.createElement("table"),h=document.createElement("tr");
+  COLS.forEach(function(c){var th=document.createElement("th");th.textContent=c[0];h.appendChild(th)});tb.appendChild(h);
+  view.forEach(function(o){var tr=document.createElement("tr");
+    COLS.forEach(function(c){var td=document.createElement("td");td.textContent=o[c[1]]||"";tr.appendChild(td)});tb.appendChild(tr)});
+  t.appendChild(tb);
+}
+
+$("parseBtn").addEventListener("click",function(){
+  var found=parse($("paste").value),all=load(),seen={},added=0;
+  all.forEach(function(o){seen[o["Order Number"]+"|"+o._iso]=1});
+  found.forEach(function(o){var k=o["Order Number"]+"|"+o._iso;if(!seen[k]){seen[k]=1;all.push(o);added++}});
+  if(!found.length){$("pmsg").textContent="Koi order nahi mila. WhatsApp ke order messages poore copy karke paste karein.";$("pmsg").className="msg err";return}
+  if(!save(all)){$("pmsg").textContent="Orders save nahi ho paye (browser storage band hai).";$("pmsg").className="msg err";return}
+  $("pmsg").textContent=added+" naye order jude, "+(found.length-added)+" pehle se the.";$("pmsg").className="msg";
+  $("paste").value="";fillYears();render();
+});
+["fYear","fMonth","fFrom","fTo"].forEach(function(id){$(id).addEventListener("change",render)});
+$("clearBtn").addEventListener("click",function(){
+  if(confirm("Saare saved orders hat jayenge. Pehle download kar lein. Pakka hatayein?")){save([]);fillYears();render()}});
+
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+
+$("dlBtn").addEventListener("click",function(){
+  if(!view.length)return;
+  var lines=[COLS.map(function(c){return csvCell(c[0])}).join(",")];
+  view.forEach(function(o){lines.push(COLS.map(function(c){return csvCell(o[c[1]]||"")}).join(","))});
+  var data="\uFEFF"+lines.join("\r\n");
+  var name="orders";
+  if($("fYear").value)name+="-"+$("fYear").value;
+  if($("fMonth").value)name+="-"+$("fMonth").value;
+  if($("fFrom").value||$("fTo").value)name+="-"+($("fFrom").value||"start")+"_to_"+($("fTo").value||"end");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));
+  a.download=name+".csv";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+});
+
+fillYears();render();
+</script>
+</body>
+</html>
